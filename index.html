@@ -465,10 +465,65 @@ try {
     .grid .day.today,.week-strip .day.today,.day .today-badge{animation:none}}
   @media (max-width:560px){.day{min-height:84px; border-radius:13px} .day .n{font-size:15px} .day .t{font-size:11px} .day .h{font-size:clamp(12px,3.5vw,14px)} .dow,.grid{gap:5px}}
 
-  .day-detail{margin-top:14px; border:1.5px solid rgba(255,196,0,.55); border-radius:16px;
-    background:rgba(4,5,14,.5); padding:13px 15px; font-weight:600}
+  /* Cartão do dia sobreposto (pedido do Vitor, 24 dez 2026): ao
+     tocar numa data, o cartão flutua por cima da tela, bem abaixo
+     dessa data — com a setinha a apontar para ela — sem empurrar
+     o calendário nem o resto da página. Fundo opaco para se ler
+     por cima dos dias que tapa. Só quando não cabe abaixo (últimas
+     linhas, barra inferior) é que abre por cima da data, com a
+     setinha virada para baixo. Fecha no X, tocando fora do cartão
+     ou outra vez na mesma data. A posição é calculada no JS
+     (positionDayDetail) a partir da célula tocada, na semana ou
+     no mês; o cartão vive fora do bloco do calendário para poder
+     sobrepor qualquer parte da tela. Janela um pouco maior
+     (pedido do Vitor, 24 dez 2026): no telemóvel o cartão já
+     ocupava quase toda a largura, por isso só alargar não se
+     notava — o aumento que se vê é em altura: mais respiro,
+     data maior e botões bem mais altos, mantendo-se ancorado
+     bem abaixo da data selecionada. */
+  .day-detail{position:absolute; z-index:45;
+    width:min(600px,calc(100vw - 12px));
+    border:1.5px solid rgba(255,196,0,.65); border-radius:26px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    padding:22px 20px 24px; font-weight:600;
+    box-shadow:0 18px 44px rgba(0,0,0,.65),0 0 22px rgba(255,196,0,.18)}
   .day-detail b{color:var(--gold)}
   .day-detail:empty{display:none}
+  .day-detail::before{content:""; position:absolute; top:-8px;
+    left:var(--caret-x,50%); width:14px; height:14px;
+    transform:translateX(-50%) rotate(45deg);
+    background:var(--panel2);
+    border-left:1.5px solid rgba(255,196,0,.65);
+    border-top:1.5px solid rgba(255,196,0,.65);
+    border-top-left-radius:3px}
+  .day-detail.is-above::before{top:auto; bottom:-8px;
+    transform:translateX(-50%) rotate(225deg);
+    background:var(--panel)}
+  /* o miolo rola por dentro quando o cartão é alto (seletor de
+     troca aberto) e não cabe no espaço até à barra inferior;
+     assim a setinha nunca é cortada */
+  .day-detail-body{overflow-y:auto; overscroll-behavior:contain}
+  .day-detail-head{font-size:23px; line-height:1.25; padding-right:52px}
+  .day-detail-close{position:absolute; top:12px; right:12px;
+    width:44px; height:44px; min-height:44px; padding:0;
+    border-radius:50%; border:1px solid var(--line);
+    background:rgba(4,5,14,.5); color:var(--muted);
+    display:flex; align-items:center; justify-content:center}
+  .day-detail-close:active{color:var(--gold);
+    border-color:rgba(255,196,0,.65)}
+  .day-detail-close:focus-visible{outline:2px solid var(--gold);
+    outline-offset:2px}
+  .day-detail-close svg{width:16px; height:16px}
+  .day-detail.pop{animation:dayDetailIn .18s ease both}
+  .day-detail.pop.is-above{animation-name:dayDetailInAbove}
+  @keyframes dayDetailIn{
+    from{opacity:0; transform:translateY(-6px) scale(.98)}
+    to{opacity:1; transform:none}}
+  @keyframes dayDetailInAbove{
+    from{opacity:0; transform:translateY(6px) scale(.98)}
+    to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.day-detail.pop{animation:none}}
+  @media print{.day-detail{display:none !important}}
   .hint{color:var(--muted); font-weight:600; margin:14px 2px 0; font-size:15.5px}
 
   .sum-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
@@ -651,18 +706,19 @@ try {
   @media (max-width:560px){.day .t.long{font-size:9.5px}}
   .day-detail .ex-state{margin-top:6px; color:var(--muted)}
   .day-detail .ex-state b{color:var(--ink)}
-  .ex-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
-  .ex-actions .btn{flex:1 1 118px; padding:9px 10px; font-size:15px}
+  .ex-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:18px}
+  .ex-actions .btn{flex:1 1 140px; min-height:72px; padding:14px 8px;
+    font-size:17px; border-radius:18px}
   .btn.active{border-color:var(--gold); color:var(--gold);
     background:rgba(255,196,0,.09); box-shadow:0 0 14px rgba(255,196,0,.35)}
   .btn.repor{color:var(--green); border-color:rgba(46,255,168,.55)}
-  .code-picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr));
-    gap:8px; margin-top:10px}
-  .code-pick{border:1.5px solid var(--line); border-radius:12px;
-    background:rgba(4,5,14,.5); padding:8px 6px; text-align:center; min-height:56px}
-  .code-pick .c{font-family:"Orbitron",sans-serif; font-weight:700; font-size:17px; line-height:1.15}
+  .code-picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+    gap:12px; margin-top:14px}
+  .code-pick{border:1.5px solid var(--line); border-radius:16px;
+    background:rgba(4,5,14,.5); padding:12px 6px; text-align:center; min-height:78px}
+  .code-pick .c{font-family:"Orbitron",sans-serif; font-weight:700; font-size:20px; line-height:1.15}
   .code-pick .h{display:block; color:var(--muted); font-weight:600;
-    font-size:13.5px; line-height:1.12; margin-top:2px}
+    font-size:14.5px; line-height:1.12; margin-top:2px}
   .code-pick.active{border-color:var(--gold); box-shadow:0 0 14px rgba(255,196,0,.4)}
   .sum-ex{color:var(--muted); font-weight:600; margin:12px 2px 0; font-size:15.5px}
   .sum-ex:empty{display:none}
@@ -710,14 +766,27 @@ try {
     font-size:15px; text-align:right; white-space:nowrap}
   .prefs-note{color:var(--muted); font-weight:600; font-size:14.5px;
     margin:14px 2px 0}
-  /* Som: a linha toda é o botão, com interruptor à direita */
+  /* Aparência, Som e Idioma são interruptores na própria linha
+     (pedido do Vitor, 24 dez 2026), todos no mesmo estilo: o
+     do Som — pista redonda ciano com brilho e botão que desliza
+     à direita. Aparência aceso = Escuro, apagado = Claro; Som
+     aceso = ligado, com o estado escrito ao lado.
+     O Idioma usa o mesmo interruptor, mas com «PT» e «EN»
+     escritos dentro dele (pedido do Vitor, 24 dez 2026: o
+     interruptor sem letras «não está muito claro» e a barra
+     grande dourada não era o estilo do Som): os dois idiomas
+     estão sempre visíveis, a bolha ciano desliza para o
+     escolhido e esse ganha um ✓. Toca-se diretamente no idioma
+     que se quer, sem adivinhar. */
   .pref-toggle{display:flex; align-items:center; gap:12px; width:100%;
     text-align:left; background:none; border:none; color:var(--ink);
     padding-left:0; padding-right:0; transition:transform .12s}
   .pref-toggle:active{transform:scale(.99)}
   .pref-toggle:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
   .pref-toggle .pref-head{flex:1; min-width:0; margin-bottom:0}
-  .pref-toggle.off .pref-ic{color:var(--muted)}
+  /* só o ícone do Som esbate quando desligado; o dourado da
+     Aparência e o violeta do Idioma ficam sempre acesos */
+  #soundBtn.off .pref-ic{color:var(--muted)}
   .pref-switch{flex:none; width:58px; height:34px; border-radius:999px;
     border:1.5px solid var(--line); background:var(--panel);
     display:flex; align-items:center; padding:3px;
@@ -729,8 +798,76 @@ try {
     box-shadow:0 0 14px rgba(0,229,255,.35)}
   .pref-toggle:not(.off) .pref-switch i{transform:translateX(24px);
     background:var(--cyan); box-shadow:0 0 10px rgba(0,229,255,.8)}
+  /* Idioma no estilo do interruptor do Som: mesma pista
+     redonda ciano com brilho, um pouco mais larga e alta para
+     caberem «PT» e «EN» lá dentro, e a bolha que desliza é
+     uma pastilha ciano atrás do idioma escolhido — como o
+     botão redondo do Som, mas com a letra por cima. O título
+     fica sempre «Idioma · Language» nas duas línguas, para
+     quem estiver no idioma errado encontrar a saída. */
+  .lang-block{display:flex; align-items:center; gap:12px}
+  .lang-block .pref-head{flex:1; min-width:0; margin-bottom:0}
+  /* título comprido em Orbitron: encolhe com o ecrã para nunca
+     encostar ao interruptor */
+  .lang-block .pref-lbl{white-space:nowrap;
+    font-size:clamp(13.5px,3.4vw,17px)}
+  .lang-switch{position:relative; flex:none; display:grid;
+    grid-template-columns:1fr 1fr; width:108px; height:44px;
+    padding:3px; border:1.5px solid var(--cyan);
+    border-radius:999px;
+    background:linear-gradient(90deg,rgba(0,229,255,.35),rgba(0,229,255,.15));
+    box-shadow:0 0 14px rgba(0,229,255,.35)}
+  .lang-knob{position:absolute; top:3px; bottom:3px; left:3px;
+    width:calc(50% - 3px); border-radius:999px;
+    background:var(--cyan); box-shadow:0 0 10px rgba(0,229,255,.8);
+    transition:transform .18s}
+  .lang-switch.is-en .lang-knob{transform:translateX(100%)}
+  .lang-opt{position:relative; z-index:1; display:flex;
+    align-items:center; justify-content:center; gap:3px;
+    min-height:0; padding:0; border:none; border-radius:999px;
+    background:transparent; color:var(--muted);
+    font:inherit; font-weight:800; font-size:15px;
+    letter-spacing:.06em; cursor:pointer; transition:color .18s}
+  .lang-opt:focus-visible{outline:2px solid var(--gold);
+    outline-offset:2px}
+  /* o ✓ ocupa sempre o seu espaço (escondido no não escolhido),
+     para PT/EN não saltarem ao trocar de idioma */
+  .lang-opt .lang-check{visibility:hidden; font-weight:900;
+    font-size:13px}
+  .lang-opt.active{color:#04121a}
+  .lang-opt.active .lang-check{visibility:visible}
+  /* no modo claro o ciano é fundo: o texto do escolhido passa
+     a branco para se ler sobre a bolha */
+  html[data-mode="light"] .lang-opt.active{color:#fff}
   @media (prefers-reduced-motion:reduce){
-    .pref-toggle,.pref-switch,.pref-switch i{transition:none}}
+    .pref-toggle,.pref-switch,.pref-switch i,
+    .lang-knob,.lang-opt{transition:none}}
+  /* telemóveis estreitos: ícone, letras e respiros um fio menores
+     para Aparência/Som + estado + interruptor caberem numa só
+     linha, sem sair do cartão */
+  @media (max-width:430px){
+    .pref-toggle{gap:8px}
+    .pref-head{gap:8px}
+    .pref-ic{width:36px; height:36px; border-radius:11px}
+    .pref-lbl{font-size:15px}
+    .pref-state{font-size:13.5px}
+    .lang-block{gap:8px}
+    .lang-switch{width:94px; height:42px}
+    .lang-opt{font-size:14.5px}}
+  @media (max-width:380px){
+    .settings-group{padding:14px 12px}
+    .pref-ic{width:32px; height:32px; border-radius:10px}
+    .pref-lbl{font-size:13px}
+    .pref-state{font-size:13px}
+    /* os três interruptores encolhem juntos, continuam iguais;
+       o do idioma mantém largura para PT/EN e o título pode
+       partir em duas linhas ao lado dele */
+    .pref-switch{width:50px; height:30px}
+    .pref-switch i{width:22px; height:22px}
+    .pref-toggle:not(.off) .pref-switch i{transform:translateX(20px)}
+    .lang-block .pref-lbl{white-space:normal; line-height:1.15}
+    .lang-switch{width:94px; height:40px}
+    .lang-opt{font-size:14px}}
   /* A tua escala: matriz atual + botão para alterar */
   .schedule-now{display:flex; align-items:center; gap:14px; padding:12px 0 4px}
   .schedule-now .m-code{font-family:"Orbitron",sans-serif; font-weight:900;
@@ -844,29 +981,8 @@ try {
   .matrix-warn{margin:16px 0 0; border:1.5px solid rgba(255,196,0,.55); border-radius:14px;
     background:rgba(255,196,0,.07); padding:11px 14px; font-weight:600; font-size:16px}
   .matrix-warn b{color:var(--gold)}
-  /* Escolhas de duas opções (Claro/Escuro e Português/English):
-     botões largos com palavra escrita, o escolhido bem aceso. */
-  .lang-switch,.mode-switch{display:grid; grid-template-columns:repeat(2,1fr);
-    gap:6px; padding:5px; border:1.5px solid var(--line); border-radius:16px;
-    background:rgba(4,5,14,.5)}
-  .lang-btn,.mode-switch button{min-height:50px; border:1.5px solid transparent;
-    border-radius:12px; background:transparent; color:var(--muted);
-    font-weight:700; font-size:16px; padding:8px 2px; white-space:nowrap;
-    display:flex; align-items:center; justify-content:center; gap:8px}
-  .lang-btn:active,.mode-switch button:active{transform:scale(.97)}
-  .lang-btn:focus-visible,.mode-switch button:focus-visible{
-    outline:2px solid var(--gold); outline-offset:2px}
-  .mode-switch button svg{width:20px; height:20px; flex:none}
-  .lang-btn.active,.mode-switch button.active[data-mode-choice="light"]{
-    color:#3a2a00; border-color:var(--gold);
-    background:linear-gradient(180deg,#ffd94d,var(--gold));
-    box-shadow:0 0 14px rgba(255,196,0,.45)}
-  .mode-switch button.active[data-mode-choice="dark"]{color:#04121a;
-    border-color:var(--cyan);
-    background:linear-gradient(90deg,var(--cyan),#4df3ff);
-    box-shadow:0 0 14px rgba(0,229,255,.45)}
-  html[data-mode="light"] .lang-switch,
-  html[data-mode="light"] .mode-switch{background:rgba(255,255,255,.65)}
+  /* Claro/Escuro e PT/EN são interruptores na própria linha,
+     iguais ao do Som (ver .pref-toggle e .lang-switch acima). */
   html[data-mode="light"] .pref-ic{background:rgba(255,255,255,.65)}
   .toast{position:fixed; left:50%;
     /* acima da barra inferior, para nunca ficar tapado por ela */
@@ -934,8 +1050,8 @@ try {
   body.month-full #appFooter{display:none !important}
   body.month-full .wrap{
     padding-top:calc(6px + env(safe-area-inset-top, 0px))}
-  /* sem rodapé, basta o respiro para o detalhe do dia e o botão de
-     partilhar a imagem passarem acima da barra inferior */
+  /* sem rodapé, basta o respiro para o botão de partilhar a
+     imagem passar acima da barra inferior */
   body.month-full #appMain{padding-bottom:calc(
     var(--shell-lift) + 96px + var(--netlify-strip))}
   /* as 6 semanas preenchem a altura que sobra entre os botões de
@@ -1256,9 +1372,17 @@ try {
   html[data-mode="light"] .benefits .b-ic,
   html[data-mode="light"] .tip-card,
   html[data-mode="light"] .matrix-card,
-  html[data-mode="light"] .code-pick,
-  html[data-mode="light"] .day-detail{
+  html[data-mode="light"] .code-pick{
     background:rgba(255,255,255,.78)}
+  /* cartão do dia sobreposto em céu de dia: branco opaco, para se
+     ler por cima do calendário que tapa */
+  html[data-mode="light"] .day-detail{
+    background:linear-gradient(180deg,#ffffff,#eef3ff);
+    box-shadow:0 18px 40px rgba(38,52,120,.30),
+      0 0 18px rgba(255,196,0,.35)}
+  html[data-mode="light"] .day-detail::before{background:#ffffff}
+  html[data-mode="light"] .day-detail.is-above::before{background:#eef3ff}
+  html[data-mode="light"] .day-detail-close{background:#eef3ff}
   /* folha da matriz completa em céu de dia: papel branco, tinta azul */
   html[data-mode="light"] details.codes>summary,
   html[data-mode="light"] .share-btn{
@@ -1441,25 +1565,15 @@ try {
       <section class="settings-group" id="prefsBlock" aria-labelledby="prefsTitle">
         <h3 class="settings-group-title" id="prefsTitle" data-i18n="preferences">Preferências</h3>
 
-        <div class="pref-block">
-          <div class="pref-head">
+        <button class="pref-block pref-toggle" id="modeBtn" type="button" aria-pressed="true"
+          aria-label="Modo escuro — mudar para modo claro" title="Modo escuro">
+          <span class="pref-head">
             <span class="pref-ic gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg></span>
             <span class="pref-lbl" data-i18n="appearance">Aparência</span>
-            <span class="pref-state" id="modeState">Modo escuro</span>
-          </div>
-          <div class="mode-switch" role="group" aria-label="Modo claro ou escuro" data-i18n-aria="modeGroup">
-            <button type="button" data-mode-choice="light" aria-pressed="false"
-              aria-label="Modo claro" title="Modo claro" data-i18n-aria="lightMode" data-i18n-title="lightMode">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-              <span data-i18n="lightWord">Claro</span>
-            </button>
-            <button type="button" data-mode-choice="dark" aria-pressed="true"
-              aria-label="Modo escuro" title="Modo escuro" data-i18n-aria="darkMode" data-i18n-title="darkMode">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              <span data-i18n="darkWord">Escuro</span>
-            </button>
-          </div>
-        </div>
+            <span class="pref-state" id="modeState">Escuro</span>
+          </span>
+          <span class="pref-switch" aria-hidden="true"><i></i></span>
+        </button>
 
         <button class="pref-block pref-toggle" id="soundBtn" type="button" aria-pressed="true"
           aria-label="Som ligado — desligar o som" title="Som">
@@ -1473,15 +1587,23 @@ try {
           <span class="pref-switch" aria-hidden="true"><i></i></span>
         </button>
 
-        <div class="pref-block">
+        <!-- Idioma: interruptor no estilo do Som, com PT e EN
+             escritos dentro dele, sempre visíveis; a bolha
+             ciano desliza para o escolhido, que ganha um ✓.
+             O título fica nas duas línguas de propósito. -->
+        <div class="pref-block lang-block">
           <div class="pref-head">
             <span class="pref-ic violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
-            <span class="pref-lbl" id="langLbl">Idioma · Language</span>
-            <span class="pref-state" id="langState">Português</span>
+            <span class="pref-lbl">Idioma · Language</span>
           </div>
-          <div class="lang-switch" role="group" aria-labelledby="langLbl">
-            <button type="button" class="lang-btn active" data-lang="pt" aria-pressed="true">Português</button>
-            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+          <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma · Language">
+            <span class="lang-knob" aria-hidden="true"></span>
+            <button class="lang-opt active" id="langPtBtn" type="button"
+              data-lang="pt" lang="pt-PT" aria-pressed="true"
+              aria-label="Português" title="Português"><span class="lang-check" aria-hidden="true">✓</span>PT</button>
+            <button class="lang-opt" id="langEnBtn" type="button"
+              data-lang="en" lang="en" aria-pressed="false"
+              aria-label="English" title="English"><span class="lang-check" aria-hidden="true">✓</span>EN</button>
           </div>
         </div>
 
@@ -1650,7 +1772,6 @@ try {
   </div>
   <div class="dow" id="dowHead" aria-hidden="true"><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div><div>Dom</div></div>
   <div class="grid" id="grid"></div>
-  <div class="day-detail" id="dayDetail" role="status" aria-live="polite"></div>
   <button class="share-btn" id="shareImgBtn" type="button">
     <span class="matrix-btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
     <span class="matrix-btn-lbl share-btn-lbl" data-i18n="shareImg">Partilhar imagem do mês</span>
@@ -1791,6 +1912,12 @@ try {
   </div>
   <div class="netlify-strip" aria-hidden="true"><span>TurnTron - by <b>Vitor Lima</b></span></div>
 </nav>
+
+<!-- Cartão do dia tocado: sobrepõe a tela, bem abaixo da data
+     selecionada (ver .day-detail e positionDayDetail). Fica fora
+     do bloco do calendário para flutuar sobre qualquer secção. -->
+<div class="day-detail" id="dayDetail" role="dialog"
+  aria-modal="false" aria-label="Detalhe do dia"></div>
 
 <div class="apoio-overlay hidden" id="apoioOverlay" role="dialog" aria-modal="true" aria-labelledby="apoioTitle">
   <div class="apoio-sheet">
@@ -2339,7 +2466,9 @@ try {
   pt: {
     soundOnAria:"Som ligado — desligar o som", soundOffAria:"Mudo — ligar o som",
     sound:"Som", muted:"Mudo", settings:"Configurar", support:"Apoio",
-    modeGroup:"Modo claro ou escuro", lightMode:"Modo claro", darkMode:"Modo escuro",
+    lightMode:"Modo claro", darkMode:"Modo escuro",
+    darkModeAria:"Modo escuro — mudar para modo claro",
+    lightModeAria:"Modo claro — mudar para modo escuro",
     preferences:"Preferências", appearance:"Aparência",
     lightWord:"Claro", darkWord:"Escuro",
     prefsNote:"Ficam guardadas logo que tocas — não precisas de confirmar.",
@@ -2435,9 +2564,9 @@ try {
     calCodePart:", código {code}, {desc}", calWeekPart:", semana {week} de {weeks}",
     exSaved:"⇄ {ex} guardada · {date} (a escala montada não muda)",
     dayRestored:"Dia reposto para a escala da matriz · {date}",
-    detailHead:"<b>{date}</b> · semana {week} de {weeks} da matriz (começou na segunda-feira, {monday})",
+    detailHead:"<b>{date}</b>",
+    dayDetailCloseAria:"Fechar cartão do dia",
     exState:'<div class="ex-state">⇄ <b>Exceção registada: {ex}.</b> Na matriz era <b>{code}</b> ({desc}) — a escala montada não muda. Podes trocar a exceção ou repor o dia.</div>',
-    noExState:'<div class="ex-state">Na matriz: <b>{code}</b> ({desc}). Houve troca? Regista a exceção só para este dia, sem mexer na escala:</div>',
     actSwap:"⇄ Troca de turno", actRestore:"Repor escala",
     pickerHelp:"Escolhe a letra do turno trocado (horários da tua matriz {matrix}):",
     pickerAria:"Trocar para {code}, {desc}",
@@ -2465,7 +2594,9 @@ try {
   en: {
     soundOnAria:"Sound on — turn sound off", soundOffAria:"Muted — turn sound on",
     sound:"Sound", muted:"Muted", settings:"Settings", support:"Support",
-    modeGroup:"Light or dark mode", lightMode:"Light mode", darkMode:"Dark mode",
+    lightMode:"Light mode", darkMode:"Dark mode",
+    darkModeAria:"Dark mode — switch to light mode",
+    lightModeAria:"Light mode — switch to dark mode",
     preferences:"Preferences", appearance:"Appearance",
     lightWord:"Light", darkWord:"Dark",
     prefsNote:"Saved as soon as you tap — no need to confirm.",
@@ -2561,9 +2692,9 @@ try {
     calCodePart:", code {code}, {desc}", calWeekPart:", week {week} of {weeks}",
     exSaved:"⇄ {ex} saved · {date} (the built schedule does not change)",
     dayRestored:"Day restored to the pattern schedule · {date}",
-    detailHead:"<b>{date}</b> · week {week} of {weeks} of the pattern (started on Monday, {monday})",
+    detailHead:"<b>{date}</b>",
+    dayDetailCloseAria:"Close day card",
     exState:'<div class="ex-state">⇄ <b>Exception recorded: {ex}.</b> On the pattern it was <b>{code}</b> ({desc}) — the built schedule does not change. You can change the exception or restore the day.</div>',
-    noExState:'<div class="ex-state">On the pattern: <b>{code}</b> ({desc}). Had a swap? Record the exception for this day only, without touching the schedule:</div>',
     actSwap:"⇄ Shift swap", actRestore:"Restore schedule",
     pickerHelp:"Choose the letter of the swapped shift (times from your pattern {matrix}):",
     pickerAria:"Swap to {code}, {desc}",
@@ -3217,6 +3348,9 @@ try {
   var refDateEl=$("refDate"), refWeekEl=$("refWeek");
   var view = startOfDay(new Date()); view.setDate(1);
   var selected = null; /* iso do dia tocado */
+  var selectedAnchorSrc = "grid"; /* onde se tocou: "week" ou "grid" */
+  var detailShownFor = null; /* dia+origem do cartão já aberto */
+  var detailSide = null; /* "below"/"above": lado onde o cartão abriu */
   var trocaOpen = false; /* seletor de letra da troca aberto no detalhe */
   var onboardOpen = false, onboardStep = 1, onboardSnapshot = null;
   var settingsHomeOpen = false; /* Configurar: grupos vs passo a passo */
@@ -3307,8 +3441,8 @@ try {
      exceções como no calendário mensal, e hoje destacado
      em branco vibrante pulsante (contorno e brilho brancos
      a pulsar e selo HOJE). Tocar num dia
-     seleciona-o e abre o detalhe por baixo do mês, igual a
-     tocar no calendário. */
+     seleciona-o e abre o cartão sobreposto bem abaixo dessa
+     data, igual a tocar no calendário. */
   function renderWeek(today){
     var monday = mondayOf(today);
     $("weekNowRange").textContent =
@@ -3336,7 +3470,13 @@ try {
     $("weekStrip").innerHTML = html;
     Array.prototype.forEach.call($("weekStrip").children, function(btn){
       btn.addEventListener("click", function(){
-        selected = btn.getAttribute("data-date");
+        var date = btn.getAttribute("data-date");
+        /* tocar outra vez na mesma data fecha o cartão */
+        if (selected === date && dayDetailVisible()){
+          closeDayDetail(); sndTap(); render(); return;
+        }
+        selected = date;
+        selectedAnchorSrc = "week";
         var d = parseISO(selected);
         view = new Date(d.getFullYear(), d.getMonth(), 1);
         var kind = effOf(d).kind;
@@ -3345,7 +3485,6 @@ try {
         var ex = exceptions[selected];
         trocaOpen = !!(ex && ex.type === "troca");
         render();
-        $("dayDetail").scrollIntoView({behavior:"smooth", block:"nearest"});
       });
     });
   }
@@ -3420,7 +3559,13 @@ try {
     $("grid").innerHTML = html;
     Array.prototype.forEach.call($("grid").children, function(btn){
       btn.addEventListener("click", function(){
-        selected = btn.getAttribute("data-date");
+        var date = btn.getAttribute("data-date");
+        /* tocar outra vez na mesma data fecha o cartão */
+        if (selected === date && dayDetailVisible()){
+          closeDayDetail(); sndTap(); render(); return;
+        }
+        selected = date;
+        selectedAnchorSrc = "grid";
         /* dia de férias/folga (matriz ou exceção) toca festa ao
            clicar no calendário; os outros dias ficam no «tap» */
         var kind = effOf(parseISO(selected)).kind;
@@ -3429,7 +3574,6 @@ try {
         var ex = exceptions[selected];
         trocaOpen = !!(ex && ex.type === "troca");
         render();
-        $("dayDetail").scrollIntoView({behavior:"smooth", block:"nearest"});
       });
     });
   }
@@ -3449,13 +3593,114 @@ try {
       ? t("exSaved",{ex:exName(ex), date:cap(fmtShort.format(d))})
       : t("dayRestored",{date:cap(fmtShort.format(d))}));
   }
+  /* Cartão do dia sobreposto, bem abaixo da data selecionada
+     (pedido do Vitor, 24 dez 2026): flutua por cima da tela
+     ancorado à célula tocada — na semana ou no mês — sem empurrar
+     o calendário. Fecha no X, tocando fora ou outra vez na mesma
+     data. Se não couber abaixo da data (últimas linhas do mês,
+     barra inferior), abre por cima dela; se mesmo assim for alto
+     demais (seletor de troca), o miolo rola por dentro. */
+  function dayDetailVisible(){
+    var box = $("dayDetail");
+    return !!box.innerHTML && box.style.display !== "none";
+  }
+  function closeDayDetail(){
+    selected = null;
+    trocaOpen = false;
+    detailShownFor = null;
+    detailSide = null;
+  }
+  function dayDetailAnchor(){
+    if (!selected) return null;
+    /* a célula onde se tocou manda; se estiver escondida (ex.:
+       tocou-se na semana e abriu-se o Mês em página toda), usa-se
+       a mesma data no outro sítio */
+    var order = selectedAnchorSrc === "week"
+      ? ["weekStrip", "grid"] : ["grid", "weekStrip"];
+    for (var i=0; i<order.length; i++){
+      var cell = $(order[i]).querySelector(
+        '[data-date="'+selected+'"]');
+      if (cell){
+        var r = cell.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return cell;
+      }
+    }
+    return null;
+  }
+  function positionDayDetail(){
+    var box = $("dayDetail");
+    if (!selected || !box.innerHTML) return;
+    var anchor = dayDetailAnchor();
+    if (!anchor){
+      /* a data não está à vista (outro mês, outra secção,
+         Configurar): o cartão esconde-se e volta quando ela
+         voltar a aparecer */
+      box.style.display = "none";
+      detailShownFor = null;
+      detailSide = null;
+      return;
+    }
+    box.style.display = "";
+    var body = box.querySelector(".day-detail-body");
+    if (body) body.style.maxHeight = "";
+    box.classList.remove("is-above");
+    var cell = anchor.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    var vh = window.innerHeight;
+    var boxW = box.offsetWidth, boxH = box.offsetHeight;
+    var gap = 12, margin = 6;
+    var bar = $("bottomBar");
+    var barH = (bar && !bar.classList.contains("hidden"))
+      ? bar.getBoundingClientRect().height : 0;
+    var spaceBelow = vh - barH - margin - cell.bottom - gap;
+    var spaceAbove = cell.top - margin - gap;
+    var key = selected + "|" + selectedAnchorSrc;
+    /* o lado decide-se ao abrir; abrir o seletor de troca ou
+       rodar o telemóvel não faz o cartão saltar para o outro lado */
+    var above = (detailShownFor === key && detailSide)
+      ? detailSide === "above"
+      : (boxH > spaceBelow && spaceAbove > spaceBelow);
+    var avail = above ? spaceAbove : spaceBelow;
+    if (body && boxH > avail){
+      var chrome = boxH - body.offsetHeight;
+      body.style.maxHeight =
+        Math.max(96, avail - chrome) + "px";
+      boxH = box.offsetHeight;
+    }
+    var leftVp = Math.min(
+      Math.max(cell.left + cell.width/2 - boxW/2, margin),
+      Math.max(margin, vw - boxW - margin));
+    var topVp = above ? cell.top - gap - boxH : cell.bottom + gap;
+    box.classList.toggle("is-above", above);
+    box.style.left = (leftVp + window.scrollX) + "px";
+    box.style.top = (topVp + window.scrollY) + "px";
+    box.style.setProperty("--caret-x",
+      Math.min(Math.max(cell.left + cell.width/2 - leftVp, 24),
+        boxW - 24) + "px");
+    detailSide = above ? "above" : "below";
+    if (detailShownFor !== key){
+      detailShownFor = key;
+      box.classList.remove("pop");
+      void box.offsetWidth; /* regista o ponto de partida */
+      box.classList.add("pop");
+    }
+  }
   function renderDayDetail(){
     var box = $("dayDetail");
-    if (!selected){ box.innerHTML = ""; return; }
+    if (!selected){
+      box.innerHTML = "";
+      box.style.display = "";
+      box.classList.remove("is-above");
+      box.classList.remove("pop");
+      detailShownFor = null;
+      detailSide = null;
+      return;
+    }
     var d = parseISO(selected), e = effOf(d), c = e.base;
+    /* sem exceção: só a data e os botões, sem texto extra */
     var state = e.ex
       ? t("exState",{ex:exName(e.ex), code:c.code, desc:describe(c.code)})
-      : t("noExState",{code:c.code, desc:describe(c.code)});
+      : "";
     function actBtn(act, label, active, extra){
       return '<button type="button" class="btn'+(active?" active":"")+
         (extra?" "+extra:"")+'" data-act="'+act+'" aria-pressed="'+!!active+'">'+
@@ -3483,9 +3728,26 @@ try {
             timeHtml(code)+'</button>';
         }).join("") + '</div>';
     }
+    box.setAttribute("aria-label", cap(fmtFull.format(d)));
     box.innerHTML =
-      t("detailHead",{date:cap(fmtFull.format(d)), week:c.week, weeks:WEEKS,
-        monday:fmtDM.format(c.monday)}) + state + actions + picker;
+      '<button type="button" class="day-detail-close" data-close ' +
+        'aria-label="'+t("dayDetailCloseAria")+'">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="day-detail-body">' +
+        '<div class="day-detail-head">' +
+          t("detailHead",{date:cap(fmtFull.format(d))}) + '</div>' +
+        state + actions + picker +
+      '</div>';
+    box.querySelector("[data-close]").addEventListener("click", function(){
+      var date = selected;
+      closeDayDetail(); sndTap(); render();
+      /* o foco volta à data que estava aberta */
+      var cell = document.querySelector(
+        '.day[data-date="'+date+'"]');
+      if (cell) cell.focus({preventScroll:true});
+    });
     Array.prototype.forEach.call(box.querySelectorAll("[data-act]"), function(btn){
       btn.addEventListener("click", function(){
         var act = btn.getAttribute("data-act");
@@ -3499,7 +3761,27 @@ try {
         setException({type:"troca", code:btn.getAttribute("data-code")});
       });
     });
+    positionDayDetail();
   }
+
+  /* Tocar fora do cartão fecha-o (os dias tratam de si: tocar
+     noutra data muda o cartão para lá, tocar na mesma fecha).
+     Escape também fecha. Rodar/redimensionar o ecrã volta a
+     encostar o cartão à data. */
+  document.addEventListener("pointerdown", function(ev){
+    if (!dayDetailVisible()) return;
+    if (ev.target.closest &&
+        ev.target.closest("#dayDetail, .day[data-date]")) return;
+    closeDayDetail();
+    render();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape" || !dayDetailVisible()) return;
+    closeDayDetail();
+    render();
+  });
+  window.addEventListener("resize", positionDayDetail);
+  window.addEventListener("orientationchange", positionDayDetail);
 
   function renderSummary(){
     var sumMonth = fmtMonth.format(view);
@@ -3996,10 +4278,10 @@ try {
     block.addEventListener("pointerdown", function(ev){
       if (drag || !ev.isPrimary) return;
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
-      /* o detalhe do dia e o botão de partilhar ficam de fora:
-         aí há botões do editor e o arrasto não muda o mês */
+      /* o botão de partilhar fica de fora: aí o arrasto não
+         muda o mês (o cartão do dia vive fora deste bloco) */
       if (ev.target.closest &&
-          ev.target.closest("#dayDetail, #shareImgBtn")) return;
+          ev.target.closest("#shareImgBtn")) return;
       drag = {id:ev.pointerId, x0:ev.clientX, y0:ev.clientY,
               dx:0, locked:false, dead:false, t0:Date.now()};
     });
@@ -4013,6 +4295,13 @@ try {
         if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)*1.4) return;
         drag.locked = true;
         swallowClick = true;
+        /* arrastar para mudar de mês dispensa o cartão do dia
+           (a data continua selecionada; tocar nela reabre-o) */
+        if (dayDetailVisible()){
+          $("dayDetail").style.display = "none";
+          detailShownFor = null;
+          detailSide = null;
+        }
         clearTimeout(settleTimer);
         block.classList.remove("cal-settle");
         block.classList.add("cal-dragging");
@@ -4101,6 +4390,9 @@ try {
     syncMonthTitleBtn();
     bbSetActive(name);
     if (!keepScroll) window.scrollTo(0, 0);
+    /* o cartão do dia volta a encostar-se à data no sítio novo
+       (ou esconde-se, se a data não estiver nesta secção) */
+    positionDayDetail();
   }
   bbBtns.forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -4390,36 +4682,32 @@ try {
   });
 
 
-  /* ---------- modo claro/escuro (sol/lua) ---------- */
+  /* ---------- modo claro/escuro: interruptor igual ao do Som
+     (aceso = Escuro, apagado = Claro), estado escrito ao lado ---------- */
   function applyMode(){
     document.documentElement.setAttribute("data-mode", mode);
     $("metaColorScheme").setAttribute("content", mode);
     $("metaThemeColor").setAttribute("content",
       mode === "light" ? "#e9efff" : "#04102a");
-    Array.prototype.forEach.call(
-      document.querySelectorAll("[data-mode-choice]"), function(btn){
-        var active = btn.getAttribute("data-mode-choice") === mode;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
+    var modeBtn = $("modeBtn");
+    modeBtn.classList.toggle("off", mode !== "dark");
+    modeBtn.setAttribute("aria-pressed", String(mode === "dark"));
+    modeBtn.setAttribute("aria-label",
+      mode === "dark" ? t("darkModeAria") : t("lightModeAria"));
+    modeBtn.title = mode === "light" ? t("lightMode") : t("darkMode");
     $("modeState").textContent =
-      mode === "light" ? t("lightMode") : t("darkMode");
+      mode === "light" ? t("lightWord") : t("darkWord");
   }
-  Array.prototype.forEach.call(
-    document.querySelectorAll("[data-mode-choice]"), function(btn){
-      btn.addEventListener("click", function(){
-        var choice = btn.getAttribute("data-mode-choice");
-        if (choice === mode){ sndTap(); return; }
-        mode = choice;
-        applyMode(); persist();
-        /* interruptor da luz: nota aguda a acender, grave a apagar */
-        if (choice === "light"){ beep(880,0.07,"triangle",0.04);
-          beep(1319,0.12,"triangle",0.04,0.07); }
-        else { beep(880,0.07,"triangle",0.04);
-          beep(587,0.14,"triangle",0.04,0.07); }
-        toast(mode === "light" ? t("lightMode") : t("darkMode"));
-      });
-    });
+  $("modeBtn").addEventListener("click", function(){
+    mode = mode === "dark" ? "light" : "dark";
+    applyMode(); persist();
+    /* interruptor da luz: nota aguda a acender, grave a apagar */
+    if (mode === "light"){ beep(880,0.07,"triangle",0.04);
+      beep(1319,0.12,"triangle",0.04,0.07); }
+    else { beep(880,0.07,"triangle",0.04);
+      beep(587,0.14,"triangle",0.04,0.07); }
+    toast(mode === "light" ? t("lightMode") : t("darkMode"));
+  });
 
   /* ---------- aplicar idioma a toda a interface ---------- */
   function applyLang(){
@@ -4444,29 +4732,33 @@ try {
       ? t("settings") : t("stepOf",{n:onboardStep, total:ONBOARD_STEPS});
     $("cancelOnboardBtn").textContent =
       settingsHomeOpen ? t("close") : t("cancel");
-    $("langState").textContent = lang === "en" ? "English" : "Português";
+    /* Idioma: a bolha do interruptor desliza para o escolhido
+       (PT à esquerda, EN à direita), que ganha o ✓; os dois
+       ficam sempre visíveis dentro do interruptor */
+    $("langSwitch").classList.toggle("is-en", lang === "en");
+    [["langPtBtn","pt"],["langEnBtn","en"]].forEach(function(pair){
+      var btn = $(pair[0]), chosen = lang === pair[1];
+      btn.classList.toggle("active", chosen);
+      btn.setAttribute("aria-pressed", String(chosen));
+    });
     applyMode();
     if (settingsHomeOpen) updateSettingsSummary();
     $("flightTitle").textContent = t("flightTitle");
     $("flightSub").textContent = t("flightSub");
     $("flightTapTxt").textContent = t("tapTakeoff");
     $("mbwayHint").textContent = t("tapCopy");
-    Array.prototype.forEach.call(
-      document.querySelectorAll(".lang-btn"), function(btn){
-        var active = btn.getAttribute("data-lang") === lang;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
     buildWeekOptions(+refWeekEl.value || 1);
     renderSound();
     render();
   }
+  /* toca-se diretamente no idioma que se quer; tocar no que já
+     está escolhido não faz nada */
   Array.prototype.forEach.call(
-    document.querySelectorAll(".lang-btn"), function(btn){
+    document.querySelectorAll(".lang-opt"), function(btn){
       btn.addEventListener("click", function(){
-        var choice = btn.getAttribute("data-lang");
-        if (choice === lang || LANGS.indexOf(choice) < 0){ sndTap(); return; }
-        lang = choice;
+        var chosen = btn.getAttribute("data-lang");
+        if (chosen === lang) return;
+        lang = chosen;
         applyLang();
         persist(); /* escolha guardada já, mesmo a meio do passo a passo */
         sndOk();
