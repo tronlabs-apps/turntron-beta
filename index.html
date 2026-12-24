@@ -56,8 +56,21 @@ try {
        Configurar. Em vez de pagar para o tirar, o menu sobe e
        esta faixa fica só para o selo — nenhum botão fica tapado.
        Na preview (fora do Netlify) o selo não aparece e vê-se a
-       faixa livre com o nome da app à esquerda. */
-    --netlify-strip:60px;
+       faixa livre com o nome da app à esquerda.
+       Alinhamento (teste 24 dez 2026, captura do iPhone): o selo
+       fica colado ao fundo do ecrã, com o centro a ~37px do
+       fundo, mas a faixa subia com a zona do indicador do iPhone
+       e o texto ficava ~30px acima do selo. Agora a faixa tem
+       72px no total já a contar com essa zona e desce até ao
+       fundo (ver .netlify-strip): o texto à esquerda e o selo à
+       direita ficam centrados na mesma linha, a faixa fica mais
+       baixa do que os ~94px de antes e os botões continuam
+       todos acima dela, livres. --shell-lift é quanto a barra
+       sobe acima da zona do indicador quando quem mostra a
+       página reserva espaço em baixo (preview); no Netlify é 0. */
+    --netlify-strip:72px;
+    --shell-lift:max(0px, var(--bottom-padding,0px)
+      - env(safe-area-inset-bottom,0px));
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{background:var(--bg)}
@@ -857,7 +870,7 @@ try {
   html[data-mode="light"] .pref-ic{background:rgba(255,255,255,.65)}
   .toast{position:fixed; left:50%;
     /* acima da barra inferior, para nunca ficar tapado por ela */
-    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 96px + var(--netlify-strip));
+    bottom:calc(var(--shell-lift) + 96px + var(--netlify-strip));
     transform:translate(-50%,20px); z-index:50; opacity:0; pointer-events:none;
     background:#11173d; border:1.5px solid var(--cyan); color:var(--ink); border-radius:999px;
     padding:10px 20px; font-weight:700; font-size:15.5px; box-shadow:0 0 22px rgba(0,229,255,.4);
@@ -879,14 +892,14 @@ try {
   body > a[href*="netlify.com"]:has(> img[src*="netlify-badge"]),
   .wrap > a[href*="netlify.com"]:has(> img[src*="netlify-badge"]){
     display:block; width:fit-content; margin-left:auto; margin-right:auto;
-    margin-bottom:calc(max(env(safe-area-inset-bottom,0px),
-      var(--bottom-padding,0px)) + 96px + var(--netlify-strip))}
+    margin-bottom:calc(var(--shell-lift) + 96px
+      + var(--netlify-strip))}
   /* Respiro inferior: o rodapé fica todo visível acima da barra
      inferior (e do selo «Powered by Netlify» na versão pública). */
-  #appMain{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),
-    var(--bottom-padding,0px)) + 132px + var(--netlify-strip))}
+  #appMain{padding-bottom:calc(var(--shell-lift) + 132px
+    + var(--netlify-strip))}
   @media (min-width:640px){#appMain{padding-bottom:calc(
-    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 118px + var(--netlify-strip))}}
+    var(--shell-lift) + 118px + var(--netlify-strip))}}
 
   /* ---------- secções tipo aplicação (24 dez 2026) ----------
      Cada botão da barra inferior abre a sua secção própria, como
@@ -924,14 +937,14 @@ try {
   /* sem rodapé, basta o respiro para o detalhe do dia e o botão de
      partilhar a imagem passarem acima da barra inferior */
   body.month-full #appMain{padding-bottom:calc(
-    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 96px + var(--netlify-strip))}
+    var(--shell-lift) + 96px + var(--netlify-strip))}
   /* as 6 semanas preenchem a altura que sobra entre os botões de
      mês e a barra inferior; em ecrãs baixos nunca encolhem abaixo
      do tamanho normal e a página rola um pouco */
   #secMes .grid .day{justify-content:center;
     min-height:max(84px, calc((100dvh - 284px - var(--netlify-strip)
       - env(safe-area-inset-top, 0px)
-      - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) / 6))}
+      - var(--shell-lift))) / 6))}
   #secMes .grid .day .n{font-size:17px}
   #secMes .grid .day .t{font-size:12.5px}
   #secMes .grid .day .t.long{font-size:10.5px}
@@ -939,7 +952,7 @@ try {
   @media (min-width:640px){
     #secMes .grid .day{min-height:max(90px, calc((100dvh - 304px - var(--netlify-strip)
       - env(safe-area-inset-top, 0px)
-      - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) / 6))}}
+      - var(--shell-lift))) / 6))}}
   @media print{
     body.month-full header,body.month-full .today-row,
     body.month-full .rule,body.month-full #appFooter{display:block !important}
@@ -978,15 +991,30 @@ try {
   /* faixa do selo Netlify: livre à direita para o selo fixo do
      plano grátis; à esquerda só o nome, discreto, para a faixa
      não parecer um buraco onde o selo não existe (preview/app
-     instalada). Os botões ficam todos acima dela. */
+     instalada). Os botões ficam todos acima dela. A margem
+     negativa em baixo anula a subida da zona do indicador do
+     iPhone (o padding da .bottom-bar), para a faixa encostar
+     ao fundo do ecrã como o selo e o texto ficar centrado na
+     mesma linha dele; na preview, onde há espaço reservado em
+     baixo, a faixa fica acima desse espaço. */
   .netlify-strip{height:var(--netlify-strip); max-width:880px;
-    margin:0 auto; display:flex; align-items:center;
+    margin:0 auto;
+    margin-bottom:calc(-1 * max(0px,
+      env(safe-area-inset-bottom,0px) - var(--bottom-padding,0px)));
+    display:flex; align-items:center;
     padding:0 calc(16px + env(safe-area-inset-right,0px)) 0
             calc(16px + env(safe-area-inset-left,0px));
     border-top:1px solid rgba(35,42,94,.55);
     color:var(--muted); font-weight:600; font-size:13px;
     letter-spacing:.04em; white-space:nowrap}
+  .netlify-strip span{min-width:0; overflow:hidden;
+    text-overflow:ellipsis}
   .netlify-strip b{color:var(--cyan); font-weight:700}
+  /* telemóveis estreitos: texto mais pequeno para caber na mesma
+     linha do selo, sem ficar por baixo dele */
+  @media (max-width:400px){
+    .netlify-strip{font-size:11.5px;
+      padding-left:calc(12px + env(safe-area-inset-left,0px))}}
   html[data-mode="light"] .netlify-strip{border-top-color:rgba(185,198,242,.7)}
   .bb-btn.c-cyan{--bb:var(--cyan)} .bb-btn.c-violet{--bb:var(--violet)}
   .bb-btn.c-gold{--bb:var(--gold)} .bb-btn.c-green{--bb:var(--green)}
