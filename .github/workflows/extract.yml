@@ -1,0 +1,25 @@
+name: Extract current version
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to repo root
+        run: |
+          set -e
+          for z in *.zip; do
+            [ -f "$z" ] || continue
+            rm -rf .extract-tmp && mkdir .extract-tmp
+            unzip -o "$z" -d .extract-tmp
+            if [ -f .extract-tmp/index.html ]; then cp -a .extract-tmp/. .; else src=$(find .extract-tmp -name index.html | head -n 1); test -n "$src"; cp -a "$(dirname "$src")/." .; fi
+            rm -rf .extract-tmp
+          done
+          git config user.name 'tronlabs-apps'
+          git config user.email 'tronlabs.comercial@gmail.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Extract current index.html'
+          git push
