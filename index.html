@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" id="metaColorScheme" content="dark">
 <meta name="theme-color" id="metaThemeColor" content="#04102a">
-<link rel="icon" href="data:,">
+<!-- Ícone da app: agendinha minimalista com lista, ciano sobre
+     azul escuro — o ícone de antes, o mesmo desenho no topo da
+     página inicial, no favicon e no cartão partilhar (24 dez
+     2026: sem avião, fica o de antes). -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275.5%27%20fill%3D%27%2304102a%27%2F%3E%3Crect%20x%3D%270.6%27%20y%3D%270.6%27%20width%3D%2722.8%27%20height%3D%2722.8%27%20rx%3D%275%27%20fill%3D%27none%27%20stroke%3D%27%2300e5ff%27%20stroke-opacity%3D%270.55%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2300e5ff%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274.2%27%20y%3D%275.6%27%20width%3D%2715.6%27%20height%3D%2714.6%27%20rx%3D%272.8%27%2F%3E%3Cpath%20d%3D%27M8.3%203.8v3.6M15.7%203.8v3.6M4.2%2010.2h15.6%27%2F%3E%3Cpath%20d%3D%27M10.9%2013.7h5.6M10.9%2017h5.6%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%277.8%27%20cy%3D%2713.7%27%20r%3D%270.95%27%20fill%3D%27%2300e5ff%27%2F%3E%3Ccircle%20cx%3D%277.8%27%20cy%3D%2717%27%20r%3D%270.95%27%20fill%3D%27%2300e5ff%27%2F%3E%3C%2Fsvg%3E">
 <title>TurnTron Beta</title>
 <script>
 /* Modo claro/escuro (sol/lua) guardado, aplicado antes da primeira
@@ -78,7 +82,7 @@ try {
     place-items:center; flex:none; color:var(--cyan);
     background:linear-gradient(145deg,#101a4a,#04061a);
     border:1px solid rgba(0,229,255,.45);
-    box-shadow:0 0 18px rgba(0,229,255,.35),inset 0 0 14px rgba(255,46,136,.30)}
+    box-shadow:0 0 18px rgba(0,229,255,.35),inset 0 0 14px rgba(0,229,255,.18)}
   .app-icon svg{width:28px; height:28px}
   .logo{font-family:"Orbitron",sans-serif; font-weight:900;
     font-size:clamp(19px,5.4vw,40px); line-height:1; white-space:nowrap;
@@ -253,10 +257,38 @@ try {
      Mês atual» no meio para regressar ao mês de hoje. */
   .cal-head{margin:24px 0 12px}
   .cal-head h2{font-family:"Orbitron",sans-serif; font-weight:900;
-    font-size:clamp(25px,6.4vw,34px); margin:0; text-align:center;
-    background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));
+    font-size:clamp(25px,6.4vw,34px); margin:0; text-align:center}
+  /* Um só toque no próprio mês (pedido do Vitor, 24 dez 2026):
+     tocar no nome do mês na primeira tela abre logo a tela
+     mensal em página toda, sem ter de ir ao botão Mês da barra
+     inferior; já na tela mensal, tocar outra vez no nome volta
+     à primeira tela. A pastilha «Abrir mês»/«Voltar» ao lado do
+     nome diz o que o toque faz. Os dias mantêm o toque próprio
+     (detalhe e exceções) e os botões de mudar de mês também. */
+  .month-title-btn{display:flex; align-items:center; justify-content:center;
+    flex-wrap:wrap; gap:6px 12px; width:100%; min-height:52px;
+    margin:0; padding:4px 6px; border:none; border-radius:18px;
+    background:transparent; font:inherit; color:inherit;
+    transition:transform .12s}
+  .month-title-btn:active{transform:scale(.98)}
+  .month-title-btn:focus-visible{outline:2px solid var(--gold);
+    outline-offset:3px}
+  #monthTitle{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));
     -webkit-background-clip:text; background-clip:text; color:transparent;
     filter:drop-shadow(0 0 12px rgba(0,229,255,.35))}
+  .month-open-hint{display:inline-flex; align-items:center; gap:6px;
+    padding:5px 12px; border:1.5px solid rgba(0,229,255,.55);
+    border-radius:999px; background:var(--panel2); color:var(--cyan);
+    font-family:"Rajdhani",system-ui,sans-serif; font-weight:700;
+    font-size:15px; line-height:1.1; white-space:nowrap;
+    box-shadow:0 0 14px rgba(0,229,255,.18)}
+  .month-open-hint svg{width:16px; height:16px; flex:none}
+  .month-close-word,.month-open-hint .ic-close{display:none}
+  body.month-full .month-open-word,
+  body.month-full .month-open-hint .ic-open{display:none}
+  body.month-full .month-close-word{display:inline}
+  body.month-full .month-open-hint .ic-close{display:block}
+  @media (prefers-reduced-motion:reduce){.month-title-btn{transition:none}}
   /* Arrastar para mudar de mês (pedido do Vitor, 24 dez 2026):
      além dos botões, arrastar o calendário para a esquerda avança
      um mês e para a direita volta um mês. O bloco segue o dedo um
@@ -444,7 +476,6 @@ try {
     border:1px solid rgba(0,229,255,.45);
     box-shadow:0 0 18px rgba(0,229,255,.25),inset 0 0 14px rgba(0,229,255,.12)}
   .share-card-ic svg{width:34px; height:34px}
-  .share-card-ic .plane{color:var(--magenta)}
   .share-card-title{font-family:"Orbitron",sans-serif; font-weight:900;
     font-size:clamp(19px,5.2vw,25px); line-height:1.15; margin:0;
     color:var(--ink)}
@@ -823,6 +854,23 @@ try {
     transition:all .25s; max-width:92vw; text-align:center}
   .toast.show{opacity:1; transform:translate(-50%,0)}
   footer{color:var(--muted); text-align:center; font-weight:600; font-size:14.5px; margin-top:26px}
+  /* Selo «Powered by Netlify» (só existe na versão pública, no fim
+     da página, depois do rodapé): nunca fica por cima dos botões
+     do menu horizontal inferior. Fica no fluxo da página, com
+     altura contida e camada abaixo da barra fixa (z-index 40) —
+     ao rolar passa por baixo dela sem tapar botão nenhum, e no
+     fim da página o respiro abaixo deixa-o todo visível acima
+     da barra. Se vier colado ao fim do body, ganha o mesmo
+     respiro para não acabar escondido atrás do menu. */
+  a[href*="netlify.com"]:has(> img[src*="netlify-badge"]){
+    display:inline-block; position:relative; z-index:1; line-height:0}
+  img[src*="netlify-badge"]{display:block; height:40px; width:auto;
+    max-width:100%; margin:14px auto 0; position:relative; z-index:1}
+  body > a[href*="netlify.com"]:has(> img[src*="netlify-badge"]),
+  .wrap > a[href*="netlify.com"]:has(> img[src*="netlify-badge"]){
+    display:block; width:fit-content; margin-left:auto; margin-right:auto;
+    margin-bottom:calc(max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)) + 96px)}
   /* Respiro inferior: o rodapé fica todo visível acima da barra
      inferior (e do selo «Powered by Netlify» na versão pública). */
   #appMain{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),
@@ -871,7 +919,7 @@ try {
      mês e a barra inferior; em ecrãs baixos nunca encolhem abaixo
      do tamanho normal e a página rola um pouco */
   #secMes .grid .day{justify-content:center;
-    min-height:max(84px, calc((100dvh - 272px
+    min-height:max(84px, calc((100dvh - 284px
       - env(safe-area-inset-top, 0px)
       - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) / 6))}
   #secMes .grid .day .n{font-size:17px}
@@ -879,7 +927,7 @@ try {
   #secMes .grid .day .t.long{font-size:10.5px}
   #secMes .grid .day .h{font-size:clamp(12.5px,3.6vw,15px)}
   @media (min-width:640px){
-    #secMes .grid .day{min-height:max(90px, calc((100dvh - 292px
+    #secMes .grid .day{min-height:max(90px, calc((100dvh - 304px
       - env(safe-area-inset-top, 0px)
       - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) / 6))}}
   @media print{
@@ -998,11 +1046,6 @@ try {
     font-size:27px; letter-spacing:.06em; line-height:1.25}
   .mbway-btn .mb-hint{display:block; font-size:14px; font-weight:700; opacity:.92}
   .apoio-thanks{color:var(--muted); font-weight:600; margin:14px 0 0}
-  /* Teste da mensagem mensal: botão secundário bem visível no
-     cartão Apoio — um toque mostra a mensagem sem registar o mês. */
-  .apoio-test-btn{margin-top:14px; width:100%; min-height:48px;
-    border-style:dashed; color:var(--muted)}
-  .apoio-test-btn:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
   .apoio-close{margin-top:16px; width:100%}
   /* Pedido de apoio ao abrir: mesma folha do cartão Apoio, com as
      duas vias de apoio claras — Apple Pay/Google Pay via link
@@ -1313,7 +1356,7 @@ try {
 <div class="wrap">
 
   <header>
-    <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div>
+    <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="7.2" cy="13.8" r="1.05" fill="currentColor" stroke="none"/><circle cx="7.2" cy="17.4" r="1.05" fill="currentColor" stroke="none"/><path d="M10.6 13.8h6.2M10.6 17.4h6.2"/></svg></div>
     <div class="logo">Turn<span>Tron</span><small>BETA</small></div>
     <!-- No topo fica só o coração de apoio/doação, em destaque com
          a luz pulsante. O Som e o Configurar vivem dentro do botão
@@ -1535,7 +1578,16 @@ try {
 
   <div id="calSlotSemana"><div id="calBlock">
   <div class="cal-head" id="calHead">
-    <h2 id="monthTitle"></h2>
+    <h2><button class="month-title-btn" id="monthTitleBtn" type="button"
+      aria-label="Abrir o mês em ecrã inteiro">
+      <span id="monthTitle"></span>
+      <span class="month-open-hint" aria-hidden="true">
+        <svg class="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>
+        <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3"/><path d="m3 8 7-7"/><path d="M16 21v-5h5"/><path d="m21 16-7 7"/></svg>
+        <span class="month-open-word" data-i18n="openMonthWord">Abrir mês</span>
+        <span class="month-close-word" data-i18n="closeMonthWord">Voltar</span>
+      </span>
+    </button></h2>
     <div class="nav" role="group" aria-label="Mudar de mês" data-i18n-aria="monthNavAria">
       <button class="nav-btn" id="prevBtn" type="button" aria-label="Mês anterior" data-i18n-aria="prevMonth">
         <span class="nav-k" data-i18n="prevMonth">Mês anterior</span>
@@ -1568,7 +1620,7 @@ try {
        depois do calendário. -->
   <section class="share-card" aria-label="Partilhar o TurnTron com um colega" data-i18n-aria="shareCardAria">
     <div class="share-card-head">
-      <span class="share-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="14" rx="2.5"/><path d="M6 2v4M11 2v4M2 9h13"/><circle cx="5.6" cy="12.6" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="12.6" r="1" fill="currentColor" stroke="none"/><circle cx="11.4" cy="12.6" r="1" fill="currentColor" stroke="none"/><path class="plane" d="M21.8 13.2 14.6 20.4l-1.9-4.9-4.9-1.9Z" fill="rgba(255,46,136,.35)"/><path class="plane" d="M21.8 13.2 12.7 15.5"/></svg></span>
+      <span class="share-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="7.2" cy="13.8" r="1.05" fill="currentColor" stroke="none"/><circle cx="7.2" cy="17.4" r="1.05" fill="currentColor" stroke="none"/><path d="M10.6 13.8h6.2M10.6 17.4h6.2"/></svg></span>
       <div>
         <h3 class="share-card-title" data-i18n="shareCardTitle">Escala à mão? Nunca mais.</h3>
         <p class="share-card-sub" data-i18n="shareCardSub">Manda o TurnTron a um colega</p>
@@ -1720,7 +1772,6 @@ try {
       <span class="stripe-lbl" data-i18n="stripeBtn">Apple Pay / Google Pay</span>
     </a>
     <p class="apoio-thanks" data-i18n="apoioThanks">Obrigado pelo apoio!</p>
-    <button class="btn apoio-test-btn" id="apoioTestBtn" type="button" data-i18n="apoioTestBtn">Ver mensagem mensal (teste)</button>
     <button class="btn apoio-close" id="apoioCloseBtn" type="button" data-i18n="close">Fechar</button>
   </div>
 </div>
@@ -2276,6 +2327,9 @@ try {
     gotIt:"Entendi",
     prevMonth:"Mês anterior", currentMonthBtn:"Mês atual", nextMonth:"Mês seguinte",
     monthNavAria:"Mudar de mês", backWord:"Voltar",
+    openMonthWord:"Abrir mês", closeMonthWord:"Voltar",
+    openMonthAria:"Abrir o mês em ecrã inteiro",
+    closeMonthAria:"Voltar à primeira tela",
     currentMonthAria:"Voltar ao mês atual",
     bottomNavAria:"Botões principais",
     bbWeek:"Semana", bbWeekAria:"Secção Semana: esta semana e calendário do mês",
@@ -2312,7 +2366,6 @@ try {
     stripeAria:"Apoiar o TurnTron com Apple Pay ou Google Pay, abre numa nova janela",
     apoioOr:"ou",
     apoioThanks:"Obrigado pelo apoio!", close:"Fechar",
-    apoioTestBtn:"Ver mensagem mensal (teste)",
     supportPromptCloseAria:"Fechar pedido de apoio",
     supportPromptTitle:"Apoio ao TurnTron",
     supportPromptTxt:"O TurnTron é gratuito. Se quiseres apoiar, o donativo é voluntário e serve para melhorar e desenvolver a app, adicionar novas matrizes e funções, fazer manutenção e cobrir os custos de a manter online.",
@@ -2401,6 +2454,9 @@ try {
     gotIt:"Got it",
     prevMonth:"Previous month", currentMonthBtn:"This month", nextMonth:"Next month",
     monthNavAria:"Change month", backWord:"Back",
+    openMonthWord:"Open month", closeMonthWord:"Back",
+    openMonthAria:"Open the month full screen",
+    closeMonthAria:"Back to the first screen",
     currentMonthAria:"Back to the current month",
     bottomNavAria:"Main buttons",
     bbWeek:"Week", bbWeekAria:"Week section: this week and month calendar",
@@ -2437,7 +2493,6 @@ try {
     stripeAria:"Support TurnTron with Apple Pay or Google Pay, opens in a new window",
     apoioOr:"or",
     apoioThanks:"Thank you for your support!", close:"Close",
-    apoioTestBtn:"View monthly message (test)",
     supportPromptCloseAria:"Close support request",
     supportPromptTitle:"Support TurnTron",
     supportPromptTxt:"TurnTron is free. If you would like to support it, donations are voluntary and go towards improving and developing the app, adding new patterns and features, maintenance and the costs of keeping it online.",
@@ -3272,8 +3327,18 @@ try {
         monday:fmtDM.format(monday)});
   }
 
+  /* O nome do mês é o toque único para a tela mensal: na primeira
+     tela abre-a em página toda e lá dentro volta à primeira tela,
+     sem passar pelo botão Mês da barra inferior. O rótulo segue o
+     sítio onde o calendário está (a pastilha muda por CSS). */
+  function syncMonthTitleBtn(){
+    $("monthTitleBtn").setAttribute("aria-label",
+      t(currentSection === "mes" ? "closeMonthAria" : "openMonthAria"));
+  }
+
   function renderCalendar(today){
     $("monthTitle").textContent = cap(fmtMonth.format(view));
+    syncMonthTitleBtn();
     /* os botões de mudar de mês dizem para onde vão: o nome do mês
        anterior/seguinte lá dentro, e o mesmo no rótulo acessível */
     var prevM = new Date(view.getFullYear(), view.getMonth()-1, 1);
@@ -3989,6 +4054,7 @@ try {
     var slot = $(name === "mes" ? "calSlotMes" : "calSlotSemana");
     if ($("calBlock").parentNode !== slot) slot.appendChild($("calBlock"));
     if (name === "matriz") $("matrixDetails").open = true;
+    syncMonthTitleBtn();
     bbSetActive(name);
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -4005,6 +4071,16 @@ try {
       } else sndTap();
       showSection(name);
     });
+  });
+
+  /* Toque único no nome do mês (24 dez 2026): abre logo a tela
+     mensal em página toda a partir da primeira tela — sem ir ao
+     botão Mês da barra inferior — e, já lá, volta à primeira
+     tela. O mês que se está a ver e o dia escolhido ficam como
+     estão; o botão Mês da barra continua só como alternativa. */
+  $("monthTitleBtn").addEventListener("click", function(){
+    sndTap();
+    showSection(currentSection === "mes" ? "semana" : "mes");
   });
 
   /* ---------- cartão D1a: partilhar o link da app ----------
@@ -4128,12 +4204,12 @@ try {
      abertura seguinte, ainda nesse mês. */
   var supportPromptOverlay = $("supportPromptOverlay");
   var supportPromptScheduled = false;
-  /* Modo de teste da mensagem mensal, de duas maneiras: o botão
-     visível «Ver mensagem mensal (teste)» no cartão Apoio, ou
-     ?teste-apoio=1 no endereço. Mostra já a mensagem para
-     pré-visualizar, sem registar o mês nem alterar o estado
-     real — fechar, apoiar ou «Já apoiei» não gravam nada, e o
-     pedido normal desse mês fica como estava. */
+  /* Pré-visualização da mensagem mensal só por ?teste-apoio=1 no
+     endereço (sem botão visível na app, removido a pedido do
+     Vitor, 24 dez 2026). Mostra já a mensagem, sem registar o
+     mês nem alterar o estado real — fechar, apoiar ou «Já
+     apoiei» não gravam nada, e o pedido normal desse mês fica
+     como estava. */
   var supportPromptTest = false;
   try {
     supportPromptTest =
@@ -4165,8 +4241,8 @@ try {
     setTimeout(function(){
       supportPromptScheduled = false;
       var now = new Date();
-      /* se entretanto entrou o teste (botão ou endereço), o pedido
-         normal não se mostra nem regista o mês nesta abertura */
+      /* se entretanto entrou a pré-visualização por endereço, o
+         pedido normal não se mostra nem regista o mês nesta abertura */
       if (supportPromptTest || !supportPromptEligible(now) || selected ||
           !apoioOverlay.classList.contains("hidden") ||
           !supportPromptOverlay.classList.contains("hidden") ||
@@ -4210,15 +4286,6 @@ try {
     openApoio(); /* abre o cartão de apoio, com o número MB WAY */
   });
   $("stripeBtn").addEventListener("click", function(){ sndOk(); });
-  /* botão de teste no cartão Apoio: um toque troca o cartão pela
-     mensagem mensal, em modo de teste — sem registar o mês */
-  $("apoioTestBtn").addEventListener("click", function(){
-    supportPromptTest = true;
-    apoioOverlay.classList.add("hidden");
-    supportPromptOverlay.classList.remove("hidden");
-    sndTap();
-    $("supportPromptStripeBtn").focus();
-  });
   $("supportPromptLaterBtn").addEventListener("click", dismissSupportPrompt);
   $("supportPromptXBtn").addEventListener("click", dismissSupportPrompt);
   supportPromptOverlay.addEventListener("click", function(ev){
